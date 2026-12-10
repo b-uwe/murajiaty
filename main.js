@@ -36,7 +36,7 @@
   const uiHelpers = typeof window === 'undefined' ? require( './ui-helpers.js' ) : window.UIHelpers;
 
   const {
-    promptLangFor, cycleOrderFor, textForSide, shuffleArray, stripArabicDiacritics,
+    promptLangFor, cycleOrderFor, textForSide, shuffleArray, normalizeArabic,
     insertIntoReviewQueue, reviewCountAfterDemotion, recallWords,
     reviewCountDistribution, formatDistribution, parseStoredWord
   } = vocabLogic;
@@ -143,7 +143,7 @@
           } );
           break;
         default:
-          mainElement.textContent = stripArabicDiacritics( word.ar );
+          mainElement.textContent = normalizeArabic( word.ar );
           break;
       }
     } else if ( currentBucket < buckets.length - 2 ) {

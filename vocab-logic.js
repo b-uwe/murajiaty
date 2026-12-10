@@ -61,7 +61,7 @@
    * @param {string} str - The text with diacritics
    * @returns {string} The cleaned text without diacritics and with normalized alifs
    */
-  const stripArabicDiacritics = ( str ) => {
+  const normalizeArabic = ( str ) => {
     return removeArabicDiacritics( str ).replace( /[أإ]/gu, 'ا' );
   };
 
@@ -74,7 +74,7 @@
    */
   const textForSide = ( word, side, bucket ) => {
     if ( side === 'ar' && bucket === 5 ) {
-      return stripArabicDiacritics( word.ar );
+      return normalizeArabic( word.ar );
     }
     return word[ side ];
   };
@@ -289,7 +289,7 @@
     cycleOrderFor,
     shuffleArray,
     removeArabicDiacritics,
-    stripArabicDiacritics,
+    normalizeArabic,
     textForSide,
     calculateTargetLevel,
     insertIntoReviewQueue,

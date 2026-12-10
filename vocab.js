@@ -6,7 +6,7 @@
    */
 
   const vocabLogic = typeof window === 'undefined' ? require( './vocab-logic.js' ) : window.VocabLogic;
-  const { stripArabicDiacritics } = vocabLogic;
+  const { normalizeArabic } = vocabLogic;
   const uiHelpers = typeof window === 'undefined' ? require( './ui-helpers.js' ) : window.UIHelpers;
   const { speakWord } = uiHelpers;
 
@@ -27,7 +27,7 @@
    * @returns {string} The Arabic text for display.
    */
   const displayArabic = ( word, withDiacritics ) => {
-    return withDiacritics ? word.ar : stripArabicDiacritics( word.ar );
+    return withDiacritics ? word.ar : normalizeArabic( word.ar );
   };
 
   /**
