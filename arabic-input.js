@@ -5,7 +5,7 @@
 
   const { normalizeArabic } = typeof window === 'undefined' ? require( './vocab-logic.js' ) : window.VocabLogic;
   const {
-    flags, pickRandomArabicFont, speakWord
+    flags, pickRandomArabicFont, speakArabic
   } = typeof window === 'undefined' ? require( './ui-helpers.js' ) : window.UIHelpers;
 
   /**
@@ -98,7 +98,7 @@
 
       if ( solution === normalizeArabic( input.value ) ) {
         shownText += '🎉';
-        speakWord( vocabulary.ar );
+        speakArabic( vocabulary.ar );
       }
 
       overlay.innerHTML = shownText;

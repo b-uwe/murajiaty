@@ -43,7 +43,7 @@
 
   const {
     flags, COMMON_ARABIC_DIACRITICS, ARABIC_FONTS, pickRandomArabicFont,
-    speakWord, buildLetterOverlayHTML, createReviewPopup,
+    speakWord, speakArabic, buildLetterOverlayHTML, createReviewPopup,
     ensurePersistentStorage, showStorageError, setupViewport
   } = uiHelpers;
 
@@ -184,7 +184,7 @@
     currentSide = nextSide;
     applySideStyling( nextSide );
     if ( nextSide === 'ar' ) {
-      speakWord( currentWord.ar );
+      speakArabic( currentWord.ar );
     }
 
     /*
@@ -373,7 +373,7 @@
      */
     if ( mainElement && speakButton && successButton && failButton && flipButton && letterOverlay && wordsElement ) {
       speakButton.addEventListener( 'click', () => {
-        speakWord( buckets[ currentBucket ][ 0 ].ar );
+        speakArabic( buckets[ currentBucket ][ 0 ].ar );
       } );
       successButton.addEventListener( 'click', rememberedCorrectly );
       failButton.addEventListener( 'click', rememberedIncorrectly );
