@@ -65,8 +65,11 @@ $context = stream_context_create( [
 $audioData = file_get_contents( 'https://api.tryhamsa.com/v1/realtime/tts', false, $context );
 $statusLine = $http_response_header[ 0 ] ?? '';
 
-if ( $audioData === false || !preg_match( '/^HTTP\/\S+ 200\b/', $statusLine ) ) {
-    fail( 502, 'Error fetching audio.' );
+if ( $audioData === false ) {
+    fail( 502, 'Error fetching audio: ' . ( error_get_last()[ 'message' ] ?? 'unknown error' ) );
+}
+if ( !preg_match( '/^HTTP\/\S+ 200\b/', $statusLine ) ) {
+    fail( 502, "Error fetching audio, upstream: $statusLine" );
 }
 
 $audioData = fix_wav_sizes( $audioData );
