@@ -46,7 +46,7 @@ See README.md
 - Single-page application with Vanilla JavaScript
 - Two Core Server Components:
   1. TTS Audio Proxy (proxy/proxy.php)
-    - Purpose: Bypass CORS restrictions for Google Translate TTS
+    - Purpose: Fetch Hamsa TTS (WAV) server-side, keeping the API key secret
     - Caching: Local file-based cache using MD5 hashes
     - Stateless: Each request is independent
     - Simple routing: Single GET parameter (?text=)

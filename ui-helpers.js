@@ -30,7 +30,7 @@
   };
 
   /**
-   * Speaks the given word using the Google Translate.
+   * Speaks the given word via the Hamsa TTS proxy.
    * @param {string} word - The word to be spoken.
    */
   const speakWord = ( word ) => {

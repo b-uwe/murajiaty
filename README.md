@@ -8,7 +8,7 @@
   - Uses a multi-bucket spaced repetition system to optimize learning
   - Heavily optimized towards a quite personal best learning experience that might not match how other people learn languages
   - Allows text input with real-time feedback for Arabic typing practice
-  - Provides audio pronunciation via Google Translate TTS
+  - Provides audio pronunciation via Hamsa TTS
   - Stores progress locally in your browser
 
   ## Quick Start
@@ -16,7 +16,7 @@
   1. Open `index.html` in your browser
   2. Start learning! Use the buttons to mark words as remembered (👍) or forgotten (👎)
   3. Flip cards with ↩️ to see translations
-  4. Click 🔊 to hear Arabic pronunciation provided by Google Translate
+  4. Click 🔊 to hear Arabic pronunciation provided by Hamsa
 
   ## How the Buckets Work
 
