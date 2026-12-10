@@ -6,9 +6,9 @@
    */
 
   const vocabLogic = typeof window === 'undefined' ? require( './vocab-logic.js' ) : window.VocabLogic;
-  const { stripArabicDiacritics } = vocabLogic;
+  const { normalizeArabic } = vocabLogic;
   const uiHelpers = typeof window === 'undefined' ? require( './ui-helpers.js' ) : window.UIHelpers;
-  const { speakWord } = uiHelpers;
+  const { speakArabic } = uiHelpers;
 
   // Persisted preference key and module-level state shared by the renderers.
   const diacriticsKey = 'murajiaty-vocab-diacritics';
@@ -27,7 +27,7 @@
    * @returns {string} The Arabic text for display.
    */
   const displayArabic = ( word, withDiacritics ) => {
-    return withDiacritics ? word.ar : stripArabicDiacritics( word.ar );
+    return withDiacritics ? word.ar : normalizeArabic( word.ar );
   };
 
   /**
@@ -36,16 +36,6 @@
    */
   const readDiacriticsPref = () => {
     return localStorage.getItem( diacriticsKey ) === 'on';
-  };
-
-  /**
-   * Speaks a word's Arabic using the original text ( diacritics included ),
-   * which guides the text-to-speech even when the table shows the stripped
-   * form.
-   * @param {object} word - Vocabulary word with an ar field.
-   */
-  const speakArabic = ( word ) => {
-    speakWord( word.ar );
   };
 
   /**
@@ -232,7 +222,7 @@
       if ( index === 0 ) {
         cell.className = 'ar';
         cell.addEventListener( 'click', () => {
-          speakArabic( word );
+          speakArabic( word.ar );
         } );
       }
       row.append( cell );
@@ -352,7 +342,6 @@
 
   if ( typeof module !== 'undefined' && module.exports ) {
     module.exports = { displayArabic,
-      speakArabic,
       buildRow,
       lookupComments,
       renderComment,

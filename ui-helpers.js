@@ -4,6 +4,8 @@
    * rendering, audio playback, PWA storage/viewport setup, and DOM popups.
    */
 
+  const { removeArabicDiacritics } = typeof window !== 'undefined' && window.VocabLogic ? window.VocabLogic : require( './vocab-logic.js' );
+
   /**
    * Flag emojis for different languages in order: Spanish, German, English
    * @constant {string[]}
@@ -30,7 +32,7 @@
   };
 
   /**
-   * Speaks the given word using the Google Translate.
+   * Speaks the given word via the Hamsa TTS proxy.
    * @param {string} word - The word to be spoken.
    */
   const speakWord = ( word ) => {
@@ -55,6 +57,15 @@
       catch( ( error ) => {
         return console.error( 'Error fetching audio:', error );
       } );
+  };
+
+  /**
+   * Speaks Arabic text without diacritics, since the TTS pronounces
+   * undiacritized text best; the shown text may still carry them.
+   * @param {string} ar - Arabic text, diacritics allowed.
+   */
+  const speakArabic = ( ar ) => {
+    speakWord( removeArabicDiacritics( ar ) );
   };
 
   /**
@@ -229,6 +240,7 @@
     ARABIC_FONTS,
     pickRandomArabicFont,
     speakWord,
+    speakArabic,
     buildLetterOverlayHTML,
     isPWA,
     showStorageError,

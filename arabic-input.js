@@ -3,9 +3,9 @@
    * @file Arabic text input interface for vocabulary writing practice
    */
 
-  const { stripArabicDiacritics } = typeof window === 'undefined' ? require( './vocab-logic.js' ) : window.VocabLogic;
+  const { normalizeArabic } = typeof window === 'undefined' ? require( './vocab-logic.js' ) : window.VocabLogic;
   const {
-    flags, pickRandomArabicFont, speakWord
+    flags, pickRandomArabicFont, speakArabic
   } = typeof window === 'undefined' ? require( './ui-helpers.js' ) : window.UIHelpers;
 
   /**
@@ -77,13 +77,13 @@
       }, 100 );
     } );
 
-    const solution = stripArabicDiacritics( vocabulary.ar );
+    const solution = normalizeArabic( vocabulary.ar );
 
     /**
      * Updates the input overlay with color-coded comparison of user input vs solution
      */
     const updateOverlay = () => {
-      const userInput = stripArabicDiacritics( input.value );
+      const userInput = normalizeArabic( input.value );
       let shownText = '';
 
       for ( let i = 0; i < userInput.length || i < solution.length; i++ ) {
@@ -96,9 +96,9 @@
         }
       }
 
-      if ( solution === stripArabicDiacritics( input.value ) ) {
+      if ( solution === normalizeArabic( input.value ) ) {
         shownText += '🎉';
-        speakWord( vocabulary.ar );
+        speakArabic( vocabulary.ar );
       }
 
       overlay.innerHTML = shownText;
