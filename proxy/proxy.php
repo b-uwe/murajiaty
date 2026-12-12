@@ -71,6 +71,10 @@ if ( $audioData === false ) {
 if ( !preg_match( '/^HTTP\/\S+ 200\b/', $statusLine ) ) {
     fail( 502, "Error fetching audio, upstream: $statusLine" );
 }
+// A bare 44-byte WAV header carries no samples; never cache an empty answer.
+if ( strlen( $audioData ) <= 44 ) {
+    fail( 502, 'Error fetching audio, upstream returned no samples' );
+}
 
 $audioData = fix_wav_sizes( $audioData );
 file_put_contents( $cacheFile, $audioData );
