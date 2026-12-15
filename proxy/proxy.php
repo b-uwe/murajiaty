@@ -1,10 +1,10 @@
 <?php
 /**
- * TTS audio proxy: fetches Arabic speech for the ?text= parameter from Hamsa,
- * caches it on disk, and serves it as WAV with CORS enabled.
+ * TTS audio proxy: fetches Arabic speech for the ?text= parameter from
+ * ElevenLabs, caches it on disk, and serves it as MP3 with CORS enabled.
  *
  * Expects proxy/config.php ( not versioned, blocked by .htaccess ) returning
- * [ 'hamsaKey' => 'sk_...' ] and optionally 'speaker' and 'dialect'.
+ * [ 'ELEVENLABS_API_KEY' => '...' ] and optionally 'voice' and 'model'.
  */
 
 header( 'Access-Control-Allow-Origin: *' );
@@ -22,34 +22,18 @@ function fail( $status, $message ) {
     exit;
 }
 
-/**
- * Replaces the 0xFFFFFFFF placeholder sizes Hamsa streams in the RIFF and
- * data chunk headers with the real sizes, so strict decoders accept the file.
- * @param string $wav Raw WAV bytes.
- * @return string WAV bytes with correct chunk sizes.
- */
-function fix_wav_sizes( $wav ) {
-    $length = strlen( $wav );
-    $dataPos = strpos( $wav, 'data', 12 );
-    if ( substr( $wav, 0, 4 ) !== 'RIFF' || $dataPos === false ) {
-        return $wav;
-    }
-    $wav = substr_replace( $wav, pack( 'V', $length - 8 ), 4, 4 );
-    return substr_replace( $wav, pack( 'V', $length - $dataPos - 8 ), $dataPos + 4, 4 );
-}
-
 if ( !isset( $_GET[ 'text' ] ) ) {
     fail( 400, 'Text parameter is required.' );
 }
 
 $config = require __DIR__ . '/config.php';
 $text = $_GET[ 'text' ];
-$speaker = $config[ 'speaker' ] ?? '953c8729-3661-40d7-9b8c-4e20c7a8cfad';
-$dialect = $config[ 'dialect' ] ?? 'egy';
-$cacheFile = __DIR__ . '/cache/' . md5( "$speaker|$dialect|$text" ) . '.wav';
+$voice = $config[ 'voice' ] ?? 'xgSiV7H7IdXdpqdmbK7f';
+$model = $config[ 'model' ] ?? 'eleven_v3';
+$cacheFile = __DIR__ . '/cache/' . md5( "$voice|$model|$text" ) . '.mp3';
 
 if ( file_exists( $cacheFile ) ) {
-    header( 'Content-Type: audio/wav' );
+    header( 'Content-Type: audio/mpeg' );
     readfile( $cacheFile );
     exit;
 }
@@ -57,12 +41,12 @@ if ( file_exists( $cacheFile ) ) {
 $context = stream_context_create( [
     'http' => [
         'method' => 'POST',
-        'header' => "Authorization: Token {$config[ 'hamsaKey' ]}\r\nContent-Type: application/json\r\n",
-        'content' => json_encode( [ 'text' => $text, 'speaker' => $speaker, 'dialect' => $dialect ] ),
+        'header' => "xi-api-key: {$config[ 'ELEVENLABS_API_KEY' ]}\r\nContent-Type: application/json\r\n",
+        'content' => json_encode( [ 'text' => $text, 'model_id' => $model ] ),
         'ignore_errors' => true,
     ],
 ] );
-$audioData = file_get_contents( 'https://api.tryhamsa.com/v1/realtime/tts', false, $context );
+$audioData = file_get_contents( "https://api.elevenlabs.io/v1/text-to-speech/$voice", false, $context );
 $statusLine = $http_response_header[ 0 ] ?? '';
 
 if ( $audioData === false ) {
@@ -71,13 +55,12 @@ if ( $audioData === false ) {
 if ( !preg_match( '/^HTTP\/\S+ 200\b/', $statusLine ) ) {
     fail( 502, "Error fetching audio, upstream: $statusLine" );
 }
-// A bare 44-byte WAV header carries no samples; never cache an empty answer.
-if ( strlen( $audioData ) <= 44 ) {
-    fail( 502, 'Error fetching audio, upstream returned no samples' );
+// Never cache an empty answer.
+if ( $audioData === '' ) {
+    fail( 502, 'Error fetching audio, upstream returned no audio' );
 }
 
-$audioData = fix_wav_sizes( $audioData );
 file_put_contents( $cacheFile, $audioData );
 
-header( 'Content-Type: audio/wav' );
+header( 'Content-Type: audio/mpeg' );
 echo $audioData;
