@@ -2,7 +2,7 @@
 
 /**
  * @file Tests that speakArabic requests TTS audio for the Arabic text with
- * all diacritics removed, since Hamsa pronounces undiacritized text best.
+ * all diacritics removed, since the TTS pronounces undiacritized text best.
  * fetch is stubbed to fail fast so only the requested URL is checked.
  */
 

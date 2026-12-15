@@ -32,7 +32,7 @@
   };
 
   /**
-   * Speaks the given word via the Hamsa TTS proxy.
+   * Speaks the given word via the ElevenLabs TTS proxy.
    * @param {string} word - The word to be spoken.
    */
   const speakWord = ( word ) => {
