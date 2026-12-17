@@ -13,13 +13,14 @@ let markerLabel;
 let buildSaveBody;
 let buildDeleteBody;
 let buildTokenCookie;
+let buildPurgeBody;
 let hashVocabularyWord;
 
 beforeAll( () => {
   require( '../vocab-logic.js' );
   ( { hashVocabularyWord } = require( '../vocabulary-sync.js' ) );
   window.UIHelpers = { 'speakWord': jest.fn() };
-  ( { lookupComments, renderComment, markerLabel, buildSaveBody, buildDeleteBody, buildTokenCookie } = require( '../vocab.js' ) );
+  ( { lookupComments, renderComment, markerLabel, buildSaveBody, buildDeleteBody, buildTokenCookie, buildPurgeBody } = require( '../vocab.js' ) );
 } );
 
 describe( 'lookupComments', () => {
@@ -104,5 +105,16 @@ describe( 'buildTokenCookie', () => {
     const cookie = buildTokenCookie( 'abc 123' );
     expect( cookie ).toContain( 'murajiaty_token=abc%20123' );
     expect( cookie ).toContain( 'samesite=strict' );
+  } );
+} );
+
+describe( 'buildPurgeBody', () => {
+  test( 'asks the proxy to purge the text speakArabic requests', () => {
+    const word = { 'ar': 'حَاجَة',
+      'de': 'etwas',
+      'en': 'something',
+      'es': 'algo' };
+    expect( buildPurgeBody( word ) ).toEqual( { 'action': 'purge',
+      'text': 'حاجة' } );
   } );
 } );

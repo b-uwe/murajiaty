@@ -6,7 +6,7 @@
    */
 
   const vocabLogic = typeof window === 'undefined' ? require( './vocab-logic.js' ) : window.VocabLogic;
-  const { normalizeArabic } = vocabLogic;
+  const { normalizeArabic, removeArabicDiacritics } = vocabLogic;
   const uiHelpers = typeof window === 'undefined' ? require( './ui-helpers.js' ) : window.UIHelpers;
   const { speakArabic } = uiHelpers;
 
@@ -139,6 +139,29 @@
   };
 
   /**
+   * Builds the POST body asking the TTS proxy to drop a word's cached audio.
+   * The text matches what speakArabic requests, so the right file is hit.
+   * @param {object} word - Vocabulary word with an ar field.
+   * @returns {object} The body fields for the purge request.
+   */
+  const buildPurgeBody = ( word ) => {
+    return { 'action': 'purge',
+      'text': removeArabicDiacritics( word.ar ) };
+  };
+
+  /**
+   * Drops a word's cached audio, then speaks it, so ElevenLabs makes a fresh
+   * attempt right away.
+   * @param {object} word - Vocabulary word with an ar field.
+   * @returns {Promise<void>} Resolves once the new audio was requested.
+   */
+  const regenerateAudio = async ( word ) => {
+    await fetch( './proxy/proxy.php', { 'method': 'POST',
+      'body': new URLSearchParams( buildPurgeBody( word ) ) } );
+    speakArabic( word.ar );
+  };
+
+  /**
    * Builds the cookie string that carries a write token, scoped to this app's
    * directory and restricted to same-site requests.
    * @param {string} token - The write token to store.
@@ -208,6 +231,27 @@
   };
 
   /**
+   * Adds a button that discards the word's cached audio and has it spoken
+   * anew. Only shown to token holders, since each retry costs a TTS call.
+   * @param {HTMLTableRowElement} row - The row to augment.
+   * @param {object} word - Vocabulary word with an ar field.
+   */
+  const addRegenerateButton = ( row, word ) => {
+    if ( !canComment ) {
+      return;
+    }
+    const button = document.createElement( 'button' );
+    button.type = 'button';
+    button.className = 'comment-marker';
+    button.title = 'Aussprache neu erzeugen';
+    button.textContent = '🔄';
+    button.addEventListener( 'click', () => {
+      regenerateAudio( word );
+    } );
+    row.lastChild.append( ' ', button );
+  };
+
+  /**
    * Builds one table row for a vocabulary word ( AR, DE, EN, ES ). The
    * Arabic cell speaks the word when tapped.
    * @param {object} word - Vocabulary word with ar/de/en/es fields.
@@ -228,6 +272,7 @@
       row.append( cell );
     } );
     addCommentMarker( row, word );
+    addRegenerateButton( row, word );
     return row;
   };
 
@@ -349,6 +394,7 @@
       buildSaveBody,
       buildDeleteBody,
       buildTokenCookie,
+      buildPurgeBody,
       readDiacriticsPref };
   }
 } )();
