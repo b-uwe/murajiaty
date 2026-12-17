@@ -5,6 +5,8 @@
  *
  * Expects proxy/config.php ( not versioned, blocked by .htaccess ) returning
  * [ 'ELEVENLABS_API_KEY' => '...' ] and optionally 'voice' and 'model'.
+ * A POST with action=purge and text= ( valid murajiaty_token cookie, see
+ * ../auth.php ) deletes that text's cached MP3.
  */
 
 header( 'Access-Control-Allow-Origin: *' );
@@ -22,15 +24,27 @@ function fail( $status, $message ) {
     exit;
 }
 
-if ( !isset( $_GET[ 'text' ] ) ) {
+// POST action=purge deletes a cached answer so the next GET asks ElevenLabs again.
+$purge = ( $_POST[ 'action' ] ?? '' ) === 'purge';
+$text = $purge ? ( $_POST[ 'text' ] ?? null ) : ( $_GET[ 'text' ] ?? null );
+if ( $text === null ) {
     fail( 400, 'Text parameter is required.' );
 }
 
 $config = require __DIR__ . '/config.php';
-$text = $_GET[ 'text' ];
 $voice = $config[ 'voice' ] ?? 'xgSiV7H7IdXdpqdmbK7f';
 $model = $config[ 'model' ] ?? 'eleven_v3';
 $cacheFile = __DIR__ . '/cache/' . md5( "$voice|$model|$text" ) . '.mp3';
+
+if ( $purge ) {
+    require __DIR__ . '/../auth.php';
+    if ( resolve_token( __DIR__ . '/../secrets.php' ) === null ) {
+        fail( 403, 'Invalid token.' );
+    }
+    header( 'Content-Type: application/json' );
+    echo json_encode( [ 'purged' => file_exists( $cacheFile ) && unlink( $cacheFile ) ] );
+    exit;
+}
 
 if ( file_exists( $cacheFile ) ) {
     header( 'Content-Type: audio/mpeg' );
