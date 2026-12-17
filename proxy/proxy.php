@@ -5,11 +5,38 @@
  *
  * Expects proxy/config.php ( not versioned, blocked by .htaccess ) returning
  * [ 'ELEVENLABS_API_KEY' => '...' ] and optionally 'voice' and 'model'.
+ * Only vocabulary words and the letter drill are sent to ElevenLabs.
  * A POST with action=purge and text= ( valid murajiaty_token cookie, see
  * ../auth.php ) deletes that text's cached MP3.
  */
 
 header( 'Access-Control-Allow-Origin: *' );
+
+/**
+ * Tells whether the app can ask for this text: a vocabulary word as
+ * speakArabic sends it ( AR column of ../vocab.csv without diacritics ), or
+ * the letter drill "X, . Xَ, Xِ, Xُ" for a single letter. Anything else would
+ * let strangers spend the ElevenLabs credits.
+ * @param string $text The requested text.
+ * @return bool True if the text may be sent to ElevenLabs.
+ */
+function is_allowed_text( $text ) {
+    if ( preg_match( '/^(\p{Arabic}), \. \1\x{064E}, \1\x{0650}, \1\x{064F}$/u', $text ) ) {
+        return true;
+    }
+    $csv = fopen( __DIR__ . '/../vocab.csv', 'r' );
+    if ( $csv === false ) {
+        return false;
+    }
+    while ( ( $row = fgetcsv( $csv, null, ',', '"', '' ) ) !== false ) {
+        if ( preg_replace( '/[\x{064B}-\x{0652}\x{0670}]/u', '', trim( $row[ 0 ] ?? '' ) ) === $text ) {
+            fclose( $csv );
+            return true;
+        }
+    }
+    fclose( $csv );
+    return false;
+}
 
 /**
  * Sends a JSON error response and stops the script.
@@ -50,6 +77,10 @@ if ( file_exists( $cacheFile ) ) {
     header( 'Content-Type: audio/mpeg' );
     readfile( $cacheFile );
     exit;
+}
+
+if ( !is_allowed_text( $text ) ) {
+    fail( 403, 'Text is not in the vocabulary.' );
 }
 
 $context = stream_context_create( [
