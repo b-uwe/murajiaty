@@ -1,7 +1,7 @@
 <?php
 /**
  * TTS audio proxy: fetches Arabic speech for the ?text= parameter from
- * ElevenLabs, caches it on disk, and serves it as MP3 with CORS enabled.
+ * ElevenLabs, caches it on disk, and serves it as MP3.
  *
  * Expects proxy/config.php ( not versioned, blocked by .htaccess ) returning
  * [ 'ELEVENLABS_API_KEY' => '...' ] and optionally 'voice' and 'model'.
@@ -9,8 +9,6 @@
  * A POST with action=purge and text= ( valid murajiaty_token cookie, see
  * ../auth.php ) deletes that text's cached MP3.
  */
-
-header( 'Access-Control-Allow-Origin: *' );
 
 /**
  * Tells whether the app can ask for this text: a vocabulary word as
