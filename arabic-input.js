@@ -84,24 +84,23 @@
      */
     const updateOverlay = () => {
       const userInput = normalizeArabic( input.value );
-      let shownText = '';
+      const letters = [];
 
+      // Built as nodes, not HTML, so typed text is never parsed as markup.
       for ( let i = 0; i < userInput.length || i < solution.length; i++ ) {
         const uc = userInput[ i ] || '';
-        const sc = solution[ i ] || '';
-        if ( uc === sc ) {
-          shownText += `<span class="input-correct">${uc}</span>`;
-        } else {
-          shownText += `<span class="input-wrong">${uc}</span>`;
-        }
+        const span = document.createElement( 'span' );
+        span.className = uc === ( solution[ i ] || '' ) ? 'input-correct' : 'input-wrong';
+        span.textContent = uc;
+        letters.push( span );
       }
 
-      if ( solution === normalizeArabic( input.value ) ) {
-        shownText += '🎉';
+      if ( solution === userInput ) {
+        letters.push( '🎉' );
         speakArabic( vocabulary.ar );
       }
 
-      overlay.innerHTML = shownText;
+      overlay.replaceChildren( ...letters );
       overlay.style.color = 'inherit';
 
       relativeDiv.scrollTo( -overlay.scrollWidth, 0 );
