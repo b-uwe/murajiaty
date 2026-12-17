@@ -3,9 +3,9 @@
    * @file Arabic text input interface for vocabulary writing practice
    */
 
-  const { stripArabicDiacritics } = typeof window === 'undefined' ? require( './vocab-logic.js' ) : window.VocabLogic;
+  const { normalizeArabic } = typeof window === 'undefined' ? require( './vocab-logic.js' ) : window.VocabLogic;
   const {
-    flags, pickRandomArabicFont, speakWord
+    flags, pickRandomArabicFont, speakArabic
   } = typeof window === 'undefined' ? require( './ui-helpers.js' ) : window.UIHelpers;
 
   /**
@@ -77,31 +77,30 @@
       }, 100 );
     } );
 
-    const solution = stripArabicDiacritics( vocabulary.ar );
+    const solution = normalizeArabic( vocabulary.ar );
 
     /**
      * Updates the input overlay with color-coded comparison of user input vs solution
      */
     const updateOverlay = () => {
-      const userInput = stripArabicDiacritics( input.value );
-      let shownText = '';
+      const userInput = normalizeArabic( input.value );
+      const letters = [];
 
+      // Built as nodes, not HTML, so typed text is never parsed as markup.
       for ( let i = 0; i < userInput.length || i < solution.length; i++ ) {
         const uc = userInput[ i ] || '';
-        const sc = solution[ i ] || '';
-        if ( uc === sc ) {
-          shownText += `<span class="input-correct">${uc}</span>`;
-        } else {
-          shownText += `<span class="input-wrong">${uc}</span>`;
-        }
+        const span = document.createElement( 'span' );
+        span.className = uc === ( solution[ i ] || '' ) ? 'input-correct' : 'input-wrong';
+        span.textContent = uc;
+        letters.push( span );
       }
 
-      if ( solution === stripArabicDiacritics( input.value ) ) {
-        shownText += '🎉';
-        speakWord( vocabulary.ar );
+      if ( solution === userInput ) {
+        letters.push( '🎉' );
+        speakArabic( vocabulary.ar );
       }
 
-      overlay.innerHTML = shownText;
+      overlay.replaceChildren( ...letters );
       overlay.style.color = 'inherit';
 
       relativeDiv.scrollTo( -overlay.scrollWidth, 0 );

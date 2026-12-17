@@ -46,13 +46,23 @@
   };
 
   /**
-   * Strips Arabic diacritics from a string and normalizes alif forms.
+   * Removes Arabic diacritics ( vowels, tanween, sukun, shadda, dagger alif )
+   * but keeps hamza-carrying letters, e.g. for text-to-speech requests.
+   * @param {string} str - The text with diacritics
+   * @returns {string} The text without diacritics
+   */
+  const removeArabicDiacritics = ( str ) => {
+    return str.replace( /[ً-ْٰ]/gu, '' );
+  };
+
+  /**
+   * Strips Arabic diacritics from a string and normalizes alif forms, for
+   * lenient comparison and display.
    * @param {string} str - The text with diacritics
    * @returns {string} The cleaned text without diacritics and with normalized alifs
    */
-  const stripArabicDiacritics = ( str ) => {
-    // Covers Arabic vowels and sukun, shadda, etc.
-    return str.replace( /[ً-ْٰ]/gu, '' ).replace( /[أإ]/gu, 'ا' );
+  const normalizeArabic = ( str ) => {
+    return removeArabicDiacritics( str ).replace( /[أإ]/gu, 'ا' );
   };
 
   /**
@@ -64,7 +74,7 @@
    */
   const textForSide = ( word, side, bucket ) => {
     if ( side === 'ar' && bucket === 5 ) {
-      return stripArabicDiacritics( word.ar );
+      return normalizeArabic( word.ar );
     }
     return word[ side ];
   };
@@ -278,7 +288,8 @@
     promptLangFor,
     cycleOrderFor,
     shuffleArray,
-    stripArabicDiacritics,
+    removeArabicDiacritics,
+    normalizeArabic,
     textForSide,
     calculateTargetLevel,
     insertIntoReviewQueue,

@@ -36,14 +36,14 @@
   const uiHelpers = typeof window === 'undefined' ? require( './ui-helpers.js' ) : window.UIHelpers;
 
   const {
-    promptLangFor, cycleOrderFor, textForSide, shuffleArray, stripArabicDiacritics,
+    promptLangFor, cycleOrderFor, textForSide, shuffleArray, normalizeArabic,
     insertIntoReviewQueue, reviewCountAfterDemotion, recallWords,
     reviewCountDistribution, formatDistribution, parseStoredWord
   } = vocabLogic;
 
   const {
     flags, COMMON_ARABIC_DIACRITICS, ARABIC_FONTS, pickRandomArabicFont,
-    speakWord, buildLetterOverlayHTML, createReviewPopup,
+    speakWord, speakArabic, buildLetterOverlayHTML, createReviewPopup,
     ensurePersistentStorage, showStorageError, setupViewport
   } = uiHelpers;
 
@@ -143,7 +143,7 @@
           } );
           break;
         default:
-          mainElement.textContent = stripArabicDiacritics( word.ar );
+          mainElement.textContent = normalizeArabic( word.ar );
           break;
       }
     } else if ( currentBucket < buckets.length - 2 ) {
@@ -184,7 +184,7 @@
     currentSide = nextSide;
     applySideStyling( nextSide );
     if ( nextSide === 'ar' ) {
-      speakWord( currentWord.ar );
+      speakArabic( currentWord.ar );
     }
 
     /*
@@ -373,7 +373,7 @@
      */
     if ( mainElement && speakButton && successButton && failButton && flipButton && letterOverlay && wordsElement ) {
       speakButton.addEventListener( 'click', () => {
-        speakWord( buckets[ currentBucket ][ 0 ].ar );
+        speakArabic( buckets[ currentBucket ][ 0 ].ar );
       } );
       successButton.addEventListener( 'click', rememberedCorrectly );
       failButton.addEventListener( 'click', rememberedIncorrectly );

@@ -5,3 +5,5 @@ coverage/
 vocab.csv
 secrets.php
 comments.json
+proxy/config.php
+proxy/cache/
